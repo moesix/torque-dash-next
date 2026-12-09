@@ -536,7 +536,7 @@ configurable TimescaleDB retention policy for automatic cleanup:
 ## 3. Frontend Internals (`apps/frontend/`)
 
 Stack: **React 19 + TypeScript 7 + Vite 8 + Tailwind CSS 4 + ECharts +
-react-leaflet 5 + TanStack Query 5 + zustand 5 + react-router 8.3.0** (exact
+react-leaflet 5 + TanStack Query 5 + zustand 5 + react-router 8.5.3** (exact
 pin). Routing migrated from `react-router-dom` 6 → `react-router` 7 in Plan 045
 and upgraded to `react-router` **8.3.0** in Plan 047 (imports come from the
 `react-router` package). All UI is styled with native Tailwind utilities —

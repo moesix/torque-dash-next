@@ -12,7 +12,7 @@ the React/Vite frontend (`apps/frontend/`).
 
 - **Node.js 22.22+** (LTS) and npm — the Docker images are built on
   `node:22-bookworm-slim` and CI runs a Node 22/24 matrix for the backend checks.
-  The real floor is Node **22.22.0**: `react-router@8.3.0` requires
+  The real floor is Node **22.22.0**: `react-router@8.5.3` requires
   `>=22.22.0`, so both `package.json` files declare `"engines": {"node":
   ">=22.22.0"}` (a warning only — engine-strict is deliberately not enabled) and
   `.nvmrc` pins 22.23. Node 20 (EOL 2026-04-30) and Node 22.12 are unsupported.
@@ -40,16 +40,17 @@ cd apps/frontend
 npm install
 ```
 Installs React 19, Vite 8, TypeScript 7, Tailwind CSS 4, ECharts 6,
-react-leaflet 5, TanStack Query 5, zustand 5, react-router 8.3.0 (exact
+react-leaflet 5, TanStack Query 5, zustand 5, react-router 8.5.3 (exact
 pin). No Tremor — all UI uses native Tailwind utilities (Plan 049).
 
-> **react-router version:** Exact-pinned to **8.3.0** (not `^8.3.0`) as the
+> **react-router version:** Exact-pinned to **8.5.3** (not `^8.5.3`) as the
 > single `react-router` package. Plan 045 migrated from `react-router-dom`
 > 6.30.4 to `react-router` 7.18.2, resolving the two 6.x Dependabot advisories
 > (GHSA-wrjc-x8rr-h8h6 backslash open redirect, GHSA-337j-9hxr-rhxg constructor
 > injection via SSR hydration); Plan 047 then upgraded to **8.3.0**, which also
 > resolves the previously tracked GHSA-qwww-vcr4-c8h2 advisory (high, RSC-mode
-> CSRF, affected react-router 7.12.0–8.2.0). All frontend imports come from
+> CSRF, affected react-router 7.12.0–8.2.0). A later bump (Plan 050,
+> 2026-12-09) moved the pin to **8.5.3**. All frontend imports come from
 > `react-router` (the `createBrowserRouter` + `RouterProvider` pattern).
 
 ---
@@ -750,6 +751,17 @@ These are documented issues from code reviews. Severity is assigned per the revi
     Expect the frontend dev-audit count to drop to zero without a dependency
     change once that propagates; delete the note then.
 
+> **react-router advisories: judge by deployment mode first.** The 8.0–8.5.0
+> batch (GHSA-x8j4-g9rr-8j87 ReDoS, -2rq8-3rm6-2w8f SSR manifest DoS,
+> -qhgm-jj2j-75wj turbo-stream prototype pollution, -8wpx-2pj4-ggvx cross-scheme
+> CSRF, -7m2v-44vx-v55w `redirect()` open redirect, -mjj8-rxh9-q8f5 meta-refresh
+> XSS) is mostly unreachable in a static SPA: five require SSR/Framework
+> mode/RSC/server actions or a `redirect()` call site, none of which exist here.
+> Only the `matchPath`/`matchRoutes` ReDoS touches client code, and it is
+> self-inflicted (measured 0–2 ms at 10–26 trailing slashes over this app's
+> static route tree). Bump promptly because the runtime audit gate is red, not
+> because the app is exploitable.
+
 ### Integration coverage / Express 5 prerequisite ✅ RESOLVED
 
 `npm run test:integration` (CI job `integration-checks`) boots a real
@@ -912,7 +924,7 @@ blockers are resolved and re-reviewed as PASS:
   standard OBD-II PIDs. A pre-existing `RangeError` from spread-into-`Math.max`
   at ~10k frames has also been fixed. The old `TimeSeriesChart.tsx` was deleted.
 - ✅ **react-router v8 upgrade (Plans 045 + 047).** The app is on `react-router`
-  **8.3.0** (exact pin, imports from the `react-router` package). Plan 045
+  **8.5.3** (exact pin, imports from the `react-router` package). Plan 045
   migrated from `react-router-dom` 6 (resolving GHSA-wrjc-x8rr-h8h6 and
   GHSA-337j-9hxr-rhxg on the 6.x line), and Plan 047 completed the v8 upgrade,
   which also **resolves GHSA-qwww-vcr4-c8h2** (high, RSC-mode CSRF,

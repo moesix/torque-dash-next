@@ -32,7 +32,7 @@ A self-hosted dashboard for [Torque Pro](https://torque-bhp.com/) vehicle teleme
 | **Configurable data retention** | Opt-in TimescaleDB retention policy auto-deletes telemetry older than 90/120/180/365 days — off by default (all data kept indefinitely), toggled from the Settings page by the admin. A separate **analysis retention** control (Off/90/120/180/365) prunes cached AI-analysis rows on a 6-hour schedule. |
 | **Admin-controlled server settings** | The first registered user is the site admin: registration toggle, upload-token rotation, LLM provider config, timezone, both retention policies, and the map basemap (Standard OSM by default — keyless and needs nothing; CARTO basemaps are an opt-in upgrade using the admin's CARTO API key, admin-only via `PUT /api/settings`); other users keep their own sessions, vehicles, and analysis history. |
 | **API-key upload auth** | Token authentication is **required** for Torque Pro uploads (`UPLOAD_API_TOKEN` — the 2026 security baseline); requests presenting a matching token also skip the per-IP rate limiter so reconnect bursts are never throttled. |
-| **React Router v8** | Frontend routing on `react-router` 8.3.0 (exact pin, replacing `react-router-dom`), resolving the remaining react-router Dependabot advisories including the v8-CSRF advisory fixed only in 8.3.0. |
+| **React Router v8** | Frontend routing on `react-router` 8.5.3 (exact pin, replacing `react-router-dom`), clearing the six 8.0–8.5.0 advisories — five of which need SSR/RSC/server actions, none of which this SPA uses. |
 
 ## Quick start
 
