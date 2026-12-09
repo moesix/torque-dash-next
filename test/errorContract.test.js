@@ -6,6 +6,7 @@ process.env.SESSION_KEYS = process.env.SESSION_KEYS || 'abc123';
 
 const { test, describe } = require('node:test');
 const assert = require('node:assert');
+const util = require('node:util');
 
 // ── Pre-populate require.cache for ../models ────────────────────────
 // Mirrors sessionController.test.js setup so controllers get mock models.
@@ -354,5 +355,35 @@ describe('errorMiddleware — one JSON error contract', () => {
       mockModels.Session.findOne = origFindOne;
       mockModels.Log.findAll = origFindAll;
     }
+  });
+
+  test('a %d or %s in the request URL cannot garble the 500 log line', async () => {
+    // Capture what Node actually writes, not the raw arguments: the console
+    // stub below renders through util.format the same way console.error does,
+    // so a `%d` in the first argument cannot hide behind the unformatted string.
+    const lines = [];
+    const origError = console.error;
+    console.error = (...args) => { lines.push(util.format(args[0], ...args.slice(1))); };
+    try {
+      const app = appWith(() => { throw new Error('relation "Secrets" does not exist'); });
+      await withServer(app, async (port) => {
+        // appWith registers handlers at `/x`; `/api/x` would hit the JSON 404
+        // and log nothing. node:http sends the path verbatim — fetch() would
+        // percent-encode the '%' and defeat the assertion.
+        await new Promise((resolve, reject) => {
+          const req = require('node:http').request(
+            { host: '127.0.0.1', port, path: '/x?q=%d&s=%s' },
+            (res) => { res.resume(); res.on('end', resolve); },
+          );
+          req.on('error', reject);
+          req.end();
+        });
+      });
+    } finally { console.error = origError; }
+
+    const line = lines.join('\n');
+    assert.match(line, /\?q=%d&s=%s/);      // literal URL text survives
+    assert.ok(!line.includes('?q=NaN'));    // %d was not interpreted
+    assert.match(line, /\n\s+at /);         // stack frame still present
   });
 });
